@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HybridAthlete</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%;background:#0a0c10;color:#e8ecf0;font-family:'DM Sans',sans-serif}
+:root{
+--bg0:#0a0c10;--bg1:#111318;--bg2:#181b22;--bg3:#1e222c;--bg4:#252a35;
+--border:#2a2f3d;--border2:#363d50;
+--emerald:#10d48a;--emerald2:#0aab6e;--emerald-dim:#0d7a4e;
+--blue:#3b9eff;--blue2:#2277cc;--blue-dim:#1a4a80;
+--amber:#f5a623;--red:#ff4d6d;
+--text1:#f0f4f8;--text2:#9aa3b2;--text3:#5c6478;
+--font-display:'Barlow Condensed',sans-serif;
+}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0a0c10}::-webkit-scrollbar-thumb{background:#2a2f3d;border-radius:2px}
+button{cursor:pointer;border:none;outline:none;font-family:'DM Sans',sans-serif}
+input,select,textarea{font-family:'DM Sans',sans-serif;outline:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback}=React;
+
+const PHASES=['Weeks 1-2','Weeks 3-4','Weeks 5-6','Weeks 7-8'];
+
+function getWorkoutData(phase){
+const p=PHASES.indexOf(phase);
+const pullups=p===0?{name:'Pull-Ups',sets:5,reps:5}:p===1?{name:'Pull-Ups',sets:5,reps:7}:p===2?{name:'Pause Pull-Ups',sets:5,reps:7}:{name:'Explosive Pull-Ups',sets:5,reps:6};
+const dips=p===0?{name:'Dips',sets:5,reps:8}:p===1?{name:'Dips',sets:5,reps:10}:p===2?{name:'Dips',sets:5,reps:10}:{name:'Dips',sets:5,reps:12};
+const pushups=p===0?{name:'Push-Ups',sets:4,reps:12}:p===1?{name:'Push-Ups',sets:4,reps:14}:p===2?{name:'Diamond/Archer Push-Ups',sets:4,reps:10}:{name:'Archer Push-Ups',sets:4,reps:8};
+const pike=p===0?{name:'Pike Push-Ups',sets:4,reps:10}:p===1?{name:'Pike Push-Ups',sets:4,reps:12}:p===2?{name:'Feet-Elevated Pike Push-Ups',sets:4,reps:10}:{name:'Pseudo Planche Push-Ups',sets:4,reps:8};
+const rows=p===0?{name:'Inverted Rows',sets:4,reps:10}:p===1?{name:'Inverted Rows',sets:4,reps:12}:p===2?{name:'Inverted Rows',sets:4,reps:12}:{name:'Archer Rows',sets:4,reps:8};
+const squats=p===0?{name:'Bodyweight Squats',sets:4,reps:15}:p===1?{name:'Bodyweight Squats',sets:4,reps:18}:p===2?{name:'Jump Squats',sets:4,reps:12}:{name:'Assisted Pistol Squats',sets:4,reps:8};
+const bss=p===0?{name:'Bulgarian Split Squats',sets:3,reps:10}:p===1?{name:'Bulgarian Split Squats',sets:3,reps:12}:p===2?{name:'Bulgarian Split Squats',sets:3,reps:12}:{name:'Shrimp Squats',sets:3,reps:8};
+const lunges=p===0?{name:'Reverse Lunges',sets:3,reps:12}:p===1?{name:'Reverse Lunges',sets:3,reps:14}:p===2?{name:'Jump Lunges',sets:3,reps:10}:{name:'Jump Lunges',sets:3,reps:12};
+const z2time=p===0?'45-60 min':p===1?'50-65 min':p===2?'60-75 min':'75-90 min';
+const tempotime=p===0?'20-30 min':p===1?'25-35 min':p===2?'30-40 min':'40-45 min';
+const sprintrounds=p===0?8:p===1?10:p===2?12:15;
+const d1pulls=p===0?{name:'Pull-Ups',sets:3,reps:5}:p===1?{name:'Pull-Ups',sets:3,reps:6}:p===2?{name:'Pause Pull-Ups',sets:3,reps:6}:{name:'Explosive Pull-Ups',sets:3,reps:5};
+const d5pushups=p===0?{name:'Push-Ups',sets:1,reps:15}:p===1?{name:'Push-Ups',sets:1,reps:18}:p===2?{name:'Diamond Push-Ups',sets:1,reps:12}:{name:'Archer Push-Ups',sets:1,reps:10};
+
+return [
+{day:1,label:'MON',name:'Upper Body Strength',type:'strength',accent:'blue',icon:'💪',
+groups:[
+{cat:'Strength',exercises:[{...pullups,id:'d1-pu'},{...dips,id:'d1-di'},{...pike,id:'d1-pp'},{...rows,id:'d1-ir'},{...pushups,id:'d1-ps'}]},
+{cat:'Core',exercises:[{name:'Plank Hold',sets:3,duration:60,id:'d1-pl',timed:true},{name:'Hollow Body Hold',sets:3,duration:30,id:'d1-hb',timed:true},{name:'Dead Bug',sets:3,reps:10,id:'d1-db'}]},
+{cat:'Static Stretching',exercises:[{name:'Chest Stretch',sets:2,duration:30,id:'d1-cs',timed:true},{name:'Lat Stretch',sets:2,duration:30,id:'d1-ls',timed:true},{name:'Hip Flexor Stretch',sets:2,duration:30,id:'d1-hf',timed:true}]},
+]},
+{day:2,label:'TUE',name:'Zone 2 Endurance',type:'run',accent:'emerald',icon:'🏃',
+run:{type:'zone2',label:`Zone 2 Run — ${z2time}`,note:'Conversational pace, 60-70% max HR'},
+groups:[
+{cat:'Core',exercises:[{name:'Plank Hold',sets:3,duration:45,id:'d2-pl',timed:true},{name:'Leg Raises',sets:3,reps:12,id:'d2-lr'}]},
+{cat:'Static Stretching',exercises:[{name:'Quad Stretch',sets:2,duration:30,id:'d2-qs',timed:true},{name:'Hamstring Stretch',sets:2,duration:30,id:'d2-hs',timed:true},{name:'Calf Stretch',sets:2,duration:30,id:'d2-ca',timed:true}]},
+]},
+{day:3,label:'WED',name:'Lower Body Strength',type:'strength',accent:'blue',icon:'🦵',
+groups:[
+{cat:'Strength',exercises:[{...squats,id:'d3-sq'},{...bss,id:'d3-bs'},{...lunges,id:'d3-lu'},{name:'Glute Bridges',sets:4,reps:15,id:'d3-gb'},{name:'Calf Raises',sets:4,reps:20,id:'d3-cr'}]},
+{cat:'Core',exercises:[{name:'Plank Hold',sets:3,duration:60,id:'d3-pl',timed:true},{name:'Side Plank',sets:2,duration:30,id:'d3-sp',timed:true},{name:'Russian Twists',sets:3,reps:20,id:'d3-rt'}]},
+{cat:'Static Stretching',exercises:[{name:'Pigeon Pose',sets:2,duration:45,id:'d3-pp',timed:true},{name:'Standing Quad Stretch',sets:2,duration:30,id:'d3-sq2',timed:true}]},
+]},
+{day:4,label:'THU',name:'Speed & Sprint Day',type:'run',accent:'emerald',icon:'⚡',
+run:{type:'sprint',label:`Sprints — ${sprintrounds} rounds`,note:'20s max effort / 100s walk'},
+groups:[
+{cat:'Warmup',exercises:[{name:'Easy Jog',sets:1,duration:300,id:'d4-wj',timed:true},{name:'Dynamic Drills',sets:1,reps:'5 each',id:'d4-dd'}]},
+{cat:'Sprint Protocol',exercises:[{name:`Sprint Intervals (20s on / 100s off)`,sets:sprintrounds,reps:'Max effort',id:'d4-sp'}]},
+{cat:'Cool Down',exercises:[{name:'Easy Jog Cool Down',sets:1,duration:300,id:'d4-cd',timed:true},{name:'Sprint Stretch Circuit',sets:1,duration:600,id:'d4-sc',timed:true}]},
+]},
+{day:5,label:'FRI',name:'Full Body Athletic Circuit',type:'circuit',accent:'amber',icon:'🔥',
+groups:[
+{cat:'Circuit (5 Rounds)',exercises:[{...d1pulls,id:'d5-pu'},{...d5pushups,id:'d5-ps'},{name:'Dips',sets:1,reps:p===0?8:p===1?10:12,id:'d5-di'},{name:'Jump Squats',sets:1,reps:10,id:'d5-js'},{name:'Reverse Lunges',sets:1,reps:10,id:'d5-lu'},{name:'Burpees',sets:1,reps:5,id:'d5-bu'}]},
+{cat:'Core Finisher',exercises:[{name:'V-Ups',sets:3,reps:12,id:'d5-vu'},{name:'Mountain Climbers',sets:3,duration:30,id:'d5-mc',timed:true}]},
+{cat:'Cool Down Stretch',exercises:[{name:'Full Body Stretch',sets:1,duration:600,id:'d5-fs',timed:true}]},
+]},
+{day:6,label:'SAT',name:'Tempo Run',type:'run',accent:'emerald',icon:'🎯',
+run:{type:'tempo',label:`Tempo Run — ${tempotime}`,note:'80-85% effort, comfortably hard'},
+groups:[
+{cat:'Warmup',exercises:[{name:'Easy Jog Warmup',sets:1,duration:600,id:'d6-wj',timed:true}]},
+{cat:'Core',exercises:[{name:'Plank Hold',sets:3,duration:60,id:'d6-pl',timed:true},{name:'Bicycle Crunches',sets:3,reps:20,id:'d6-bc'}]},
+{cat:'Static Stretching',exercises:[{name:'Hip Flexor Stretch',sets:2,duration:40,id:'d6-hf',timed:true},{name:'IT Band Stretch',sets:2,duration:30,id:'d6-it',timed:true}]},
+]},
+{day:7,label:'SUN',name:'Active Recovery',type:'recovery',accent:'emerald',icon:'🌿',
+run:{type:'recovery',label:'Walk 45-60 min or Easy Jog 20-30 min',note:'Keep HR below 60% max'},
+groups:[
+{cat:'Mobility Flow',exercises:[{name:'Hip Circles',sets:2,duration:60,id:'d7-hc',timed:true},{name:'Cat-Cow Flow',sets:2,duration:60,id:'d7-cc',timed:true},{name:'Thoracic Rotation',sets:2,duration:60,id:'d7-tr',timed:true},{name:"World's Greatest Stretch",sets:2,duration:60,id:'d7-wg',timed:true},{name:'Downward Dog Flow',sets:2,duration:60,id:'d7-dd',timed:true}]},
+{cat:'Core Activation',exercises:[{name:'Dead Bug',sets:3,reps:10,id:'d7-db'},{name:'Bird Dog',sets:3,reps:10,id:'d7-bd'},{name:'Glute Bridge Hold',sets:3,duration:30,id:'d7-gb',timed:true}]},
+]},
+];
+}
+
+function useLocalStorage(key,init){
+const[val,setVal]=useState(()=>{try{const s=localStorage.getItem(key);return s?JSON.parse(s):init}catch{return init}});
+const set=useCallback(v=>{const nv=typeof v==='function'?v(val):v;setVal(nv);try{localStorage.setItem(key,JSON.stringify(nv))}catch{}},[val]);
+return[val,set];
+}
+
+function fmtTime(s){const m=Math.floor(s/60),sec=s%60;return`${m}:${sec.toString().padStart(2,'0')}`}
+
+function TimerButton({duration,label}){
+const[state,setState]=useState('idle');
+const[left,setLeft]=useState(duration);
+const[rounds,setRounds]=useState(0);
+const iv=useRef(null);
+const stop=()=>{clearInterval(iv.current);setState('idle');setLeft(duration)};
+const start=()=>{
+setState('running');
+iv.current=setInterval(()=>{
+setLeft(p=>{
+if(p<=1){clearInterval(iv.current);setState('done');setRounds(r=>r+1);
+try{window.navigator.vibrate&&window.navigator.vibrate([200,100,200])}catch{}
+return duration;}
+return p-1;
+});
+},1000);
+};
+useEffect(()=>()=>clearInterval(iv.current),[]);
+const pct=((duration-left)/duration)*100;
+const accent=state==='done'?'#10d48a':state==='running'?'#3b9eff':'#363d50';
+return(
+<div style={{display:'flex',alignItems:'center',gap:10,marginTop:8}}>
+<div style={{position:'relative',width:40,height:40,flexShrink:0}}>
+<svg width="40" height="40" style={{transform:'rotate(-90deg)'}}>
+<circle cx="20" cy="20" r="17" fill="none" stroke="#1e222c" strokeWidth="4"/>
+<circle cx="20" cy="20" r="17" fill="none" stroke={accent} strokeWidth="4"
+strokeDasharray={`${2*Math.PI*17}`} strokeDashoffset={`${2*Math.PI*17*(1-pct/100)}`}
+style={{transition:'stroke-dashoffset 1s linear,stroke 0.3s'}}/>
+</svg>
+<span style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:10,fontWeight:600,color:accent}}>{state==='running'?fmtTime(left):fmtTime(duration)}</span>
+</div>
+<div style={{flex:1}}>
+<div style={{fontSize:12,color:'#9aa3b2'}}>{label}</div>
+{rounds>0&&<div style={{fontSize:11,color:'#10d48a'}}>✓ {rounds} round{rounds>1?'s':''} done</div>}
+</div>
+<button onClick={state==='running'?stop:start}
+style={{padding:'6px 14px',borderRadius:20,background:state==='running'?'rgba(255,77,109,0.15)':state==='done'?'rgba(16,212,138,0.15)':'rgba(59,158,255,0.15)',color:state==='running'?'#ff4d6d':state==='done'?'#10d48a':'#3b9eff',fontSize:12,fontWeight:600,border:`1px solid ${state==='running'?'rgba(255,77,109,0.3)':state==='done'?'rgba(16,212,138,0.3)':'rgba(59,158,255,0.3)'}`,whiteSpace:'nowrap'}}>
+{state==='running'?'Stop':state==='done'?'Again':'Start'}
+</button>
+</div>
+);
+}
+
+function ExerciseCard({ex,checked,onToggle}){
+const bg=checked?'rgba(16,212,138,0.06)':'#181b22';
+const borderC=checked?'rgba(16,212,138,0.3)':'#2a2f3d';
+return(
+<div style={{background:bg,border:`1px solid ${borderC}`,borderRadius:10,padding:'12px 14px',marginBottom:8,transition:'all 0.2s'}}>
+<div style={{display:'flex',alignItems:'flex-start',gap:10}}>
+<button onClick={onToggle} style={{width:22,height:22,borderRadius:6,background:checked?'#10d48a':'transparent',border:`2px solid ${checked?'#10d48a':'#363d50'}`,flexShrink:0,marginTop:1,display:'flex',alignItems:'center',justifyContent:'center',transition:'all 0.2s'}}>
+{checked&&<svg width="12" height="10" viewBox="0 0 12 10"><polyline points="1,5 5,9 11,1" fill="none" stroke="#0a0c10" strokeWidth="2.5" strokeLinecap="round"/></svg>}
+</button>
+<div style={{flex:1}}>
+<div style={{fontSize:14,fontWeight:500,color:checked?'#5c6478':'#f0f4f8',textDecoration:checked?'line-through':'none',transition:'all 0.2s'}}>{ex.name}</div>
+{ex.timed?(
+<div style={{fontSize:12,color:'#9aa3b2',marginTop:2}}>{ex.sets} set{ex.sets>1?'s':''} × {ex.duration}s hold</div>
+):(
+<div style={{fontSize:12,color:'#9aa3b2',marginTop:2}}>{ex.sets} set{ex.sets>1?'s':''} × {ex.reps} reps</div>
+)}
+{ex.timed&&!checked&&<TimerButton duration={ex.duration} label={`${ex.duration}s hold`}/>}
+</div>
+</div>
+</div>
+);
+}
+
+function RunLogger({dayKey,onLog,existing}){
+const[dur,setDur]=useState(existing?.duration||'');
+const[dist,setDist]=useState(existing?.distance||'');
+const[rpe,setRpe]=useState(existing?.rpe||5);
+const[saved,setSaved]=useState(!!existing);
+const handleLog=()=>{onLog(dayKey,{duration:dur,distance:dist,rpe});setSaved(true)};
+const inputStyle={width:'100%',background:'#111318',border:'1px solid #2a2f3d',borderRadius:8,padding:'8px 12px',color:'#f0f4f8',fontSize:13};
+if(saved&&existing)return(
+<div style={{background:'rgba(16,212,138,0.08)',border:'1px solid rgba(16,212,138,0.25)',borderRadius:12,padding:'14px 16px'}}>
+<div style={{fontSize:11,fontWeight:600,color:'#10d48a',letterSpacing:1,marginBottom:8}}>RUN LOGGED ✓</div>
+<div style={{display:'flex',gap:16}}>
+{existing.duration&&<div><div style={{fontSize:10,color:'#5c6478'}}>DURATION</div><div style={{fontSize:16,fontWeight:600,color:'#f0f4f8'}}>{existing.duration}m</div></div>}
+{existing.distance&&<div><div style={{fontSize:10,color:'#5c6478'}}>DISTANCE</div><div style={{fontSize:16,fontWeight:600,color:'#f0f4f8'}}>{existing.distance}km</div></div>}
+<div><div style={{fontSize:10,color:'#5c6478'}}>RPE</div><div style={{fontSize:16,fontWeight:600,color:'#f0f4f8'}}>{existing.rpe}/10</div></div>
+</div>
+<button onClick={()=>setSaved(false)} style={{marginTop:10,fontSize:12,color:'#5c6478',background:'transparent',border:'1px solid #2a2f3d',borderRadius:6,padding:'4px 10px'}}>Edit</button>
+</div>
+);
+return(
+<div style={{background:'#111318',border:'1px solid #2a2f3d',borderRadius:12,padding:'14px 16px',marginBottom:12}}>
+<div style={{fontSize:11,fontWeight:600,color:'#10d48a',letterSpacing:1,marginBottom:12}}>LOG YOUR RUN</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:12}}>
+<div><div style={{fontSize:11,color:'#5c6478',marginBottom:4}}>DURATION (min)</div><input type="number" placeholder="e.g. 45" value={dur} onChange={e=>setDur(e.target.value)} style={inputStyle}/></div>
+<div><div style={{fontSize:11,color:'#5c6478',marginBottom:4}}>DISTANCE (km)</div><input type="number" step="0.1" placeholder="e.g. 5.2" value={dist} onChange={e=>setDist(e.target.value)} style={inputStyle}/></div>
+</div>
+<div style={{marginBottom:14}}>
+<div style={{fontSize:11,color:'#5c6478',marginBottom:6}}>PERCEIVED EFFORT (RPE): <span style={{color:'#10d48a',fontWeight:600}}>{rpe}/10</span></div>
+<input type="range" min="1" max="10" step="1" value={rpe} onChange={e=>setRpe(Number(e.target.value))} style={{width:'100%',accentColor:'#10d48a'}}/>
+<div style={{display:'flex',justifyContent:'space-between',fontSize:10,color:'#5c6478',marginTop:3}}><span>Easy</span><span>Moderate</span><span>Max</span></div>
+</div>
+<button onClick={handleLog} disabled={!dur&&!dist}
+style={{width:'100%',padding:'10px',borderRadius:8,background:'linear-gradient(135deg,#10d48a,#0aab6e)',color:'#0a0c10',fontWeight:700,fontSize:13,opacity:(!dur&&!dist)?0.5:1}}>
+Log Run →
+</button>
+</div>
+);
+}
+
+function DayView({workout,phase,checked,onToggle,runLogs,onLogRun,onBack}){
+const accentColor=workout.accent==='emerald'?'#10d48a':workout.accent==='amber'?'#f5a623':'#3b9eff';
+const accentDim=workout.accent==='emerald'?'rgba(16,212,138,0.12)':workout.accent==='amber'?'rgba(245,166,35,0.12)':'rgba(59,158,255,0.12)';
+const total=workout.groups.flatMap(g=>g.exercises).length+(workout.run?1:0);
+const done=workout.groups.flatMap(g=>g.exercises).filter(e=>checked[e.id]).length+(runLogs[`d${workout.day}`]?1:0);
+return(
+<div style={{minHeight:'100vh',background:'#0a0c10',paddingBottom:80}}>
+<div style={{background:'#111318',borderBottom:'1px solid #1e222c',padding:'12px 16px',display:'flex',alignItems:'center',gap:12,position:'sticky',top:0,zIndex:10}}>
+<button onClick={onBack} style={{width:34,height:34,borderRadius:8,background:'#1e222c',border:'1px solid #2a2f3d',color:'#9aa3b2',display:'flex',alignItems:'center',justifyContent:'center',fontSize:18}}>‹</button>
+<div style={{flex:1}}>
+<div style={{fontFamily:'Barlow Condensed',fontSize:20,fontWeight:700,color:accentColor,letterSpacing:0.5}}>DAY {workout.day} — {workout.name.toUpperCase()}</div>
+<div style={{fontSize:12,color:'#5c6478'}}>{phase}</div>
+</div>
+<div style={{textAlign:'right'}}>
+<div style={{fontSize:18,fontWeight:700,color:accentColor}}>{done}/{total}</div>
+<div style={{fontSize:10,color:'#5c6478'}}>completed</div>
+</div>
+</div>
+<div style={{height:4,background:'#1e222c'}}><div style={{height:'100%',background:accentColor,width:`${total>0?(done/total)*100:0}%`,transition:'width 0.4s'}}/></div>
+<div style={{padding:'16px'}}>
+{workout.run&&(
+<div style={{background:accentDim,border:`1px solid ${accentColor}40`,borderRadius:12,padding:'14px 16px',marginBottom:16}}>
+<div style={{fontFamily:'Barlow Condensed',fontSize:18,fontWeight:700,color:accentColor}}>{workout.run.label}</div>
+<div style={{fontSize:12,color:'#9aa3b2',marginTop:2}}>{workout.run.note}</div>
+<div style={{marginTop:12}}><RunLogger dayKey={`d${workout.day}`} onLog={onLogRun} existing={runLogs[`d${workout.day}`]}/></div>
+</div>
+)}
+{workout.groups.map(grp=>(
+<div key={grp.cat} style={{marginBottom:20}}>
+<div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}>
+<div style={{width:3,height:16,background:accentColor,borderRadius:2}}/>
+<div style={{fontFamily:'Barlow Condensed',fontSize:14,fontWeight:600,letterSpacing:1.5,color:'#9aa3b2',textTransform:'uppercase'}}>{grp.cat}</div>
+</div>
+{grp.exercises.map(ex=>(
+<ExerciseCard key={ex.id} ex={ex} checked={!!checked[ex.id]} onToggle={()=>onToggle(ex.id)}/>
+))}
+</div>
+))}
+</div>
+</div>
+);
+}
+
+function WeekGrid({workouts,today,checked,onSelectDay}){
+return(
+<div style={{padding:'16px'}}>
+<div style={{fontFamily:'Barlow Condensed',fontSize:28,fontWeight:800,color:'#f0f4f8',letterSpacing:1,marginBottom:16}}>WEEK SCHEDULE</div>
+{workouts.map((w,i)=>{
+const total=w.groups.flatMap(g=>g.exercises).length;
+const done=w.groups.flatMap(g=>g.exercises).filter(e=>checked[e.id]).length;
+const pct=total>0?Math.round((done/total)*100):0;
+const isToday=i+1===today;
+const accent=w.accent==='emerald'?'#10d48a':w.accent==='amber'?'#f5a623':'#3b9eff';
+return(
+<button key={i} onClick={()=>onSelectDay(w)} style={{width:'100%',background:isToday?'#181b22':'#111318',border:`1px solid ${isToday?accent+'60':'#2a2f3d'}`,borderRadius:14,padding:'14px 16px',marginBottom:10,display:'flex',alignItems:'center',gap:14,textAlign:'left',transition:'all 0.2s'}}>
+<div style={{width:44,height:44,borderRadius:10,background:`${accent}18`,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+<div style={{fontSize:9,fontWeight:600,color:accent,letterSpacing:1}}>{w.label}</div>
+<div style={{fontSize:20}}>{w.icon}</div>
+</div>
+<div style={{flex:1,minWidth:0}}>
+<div style={{display:'flex',alignItems:'center',gap:6}}>
+<div style={{fontFamily:'Barlow Condensed',fontSize:16,fontWeight:700,color:'#f0f4f8'}}>{w.name}</div>
+{isToday&&<span style={{fontSize:9,fontWeight:600,background:`${accent}22`,color:accent,padding:'2px 7px',borderRadius:10,letterSpacing:0.5}}>TODAY</span>}
+</div>
+<div style={{marginTop:6,height:4,background:'#1e222c',borderRadius:2}}>
+<div style={{height:'100%',background:accent,borderRadius:2,width:`${pct}%`,transition:'width 0.5s'}}/>
+</div>
+<div style={{fontSize:11,color:'#5c6478',marginTop:3}}>{done}/{total} exercises</div>
+</div>
+<div style={{color:'#363d50',fontSize:18,flexShrink:0}}>›</div>
+</button>
+);
+})}
+</div>
+);
+}
+
+function ProgressionView(){
+const phases=[
+{label:'Weeks 1-2',badge:'Foundation',color:'#3b9eff',desc:'Master form, build baseline volume.',rules:['Pull-Ups: 5×5, Dips: 5×8, Push-Ups: 4×12','Pike Push-Ups: 4×10, Rows: 4×10','Zone 2: 45-60 min conversational','Sprints: 8 rounds (20s/100s)','Tempo: 20-30 min @ 80-85%']},
+{label:'Weeks 3-4',badge:'Volume',color:'#f5a623',desc:'+1-2 reps per set, more running volume.',rules:['Pull-Ups: 5×7, Dips: 5×10, Push-Ups: 4×14','Zone 2: +5 min → 50-65 min','Sprints: 10 rounds','Tempo: +5 min → 25-35 min','Focus: muscle endurance']},
+{label:'Weeks 5-6',badge:'Intensity',color:'#ff4d6d',desc:'Harder exercise variations, longer runs.',rules:['Push-Ups → Diamond/Archer Push-Ups','Pull-Ups → Pause Pull-Ups (2s top)','Squats → Jump Squats','Zone 2: 60-75 min, Sprints: 12 rounds','Pike → Feet-Elevated Pike']},
+{label:'Weeks 7-8',badge:'Peak',color:'#10d48a',desc:'Elite variations, maximum performance.',rules:['Pull-Ups → Explosive/Archer Pull-Ups','Push-Ups → Archer/Pseudo Planche','Legs → Assisted/Full Pistol Squats','Zone 2: 75-90 min, Tempo: 40-45 min','Sprints: 12-15 rounds']},
+];
+return(
+<div style={{padding:'16px',paddingBottom:24}}>
+<div style={{fontFamily:'Barlow Condensed',fontSize:28,fontWeight:800,color:'#f0f4f8',letterSpacing:1,marginBottom:4}}>8-WEEK PROGRESSION</div>
+<div style={{fontSize:13,color:'#5c6478',marginBottom:20}}>Your complete periodization roadmap</div>
+{phases.map((ph,i)=>(
+<div key={i} style={{background:'#111318',border:`1px solid ${ph.color}30`,borderRadius:14,padding:'16px',marginBottom:14,borderLeft:`3px solid ${ph.color}`}}>
+<div style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}>
+<div style={{fontFamily:'Barlow Condensed',fontSize:20,fontWeight:800,color:ph.color}}>{ph.label}</div>
+<span style={{fontSize:10,fontWeight:600,background:`${ph.color}18`,color:ph.color,padding:'2px 8px',borderRadius:20,letterSpacing:1}}>{ph.badge.toUpperCase()}</span>
+</div>
+<div style={{fontSize:13,color:'#9aa3b2',marginBottom:12}}>{ph.desc}</div>
+<div style={{display:'flex',flexDirection:'column',gap:6}}>
+{ph.rules.map((r,j)=>(
+<div key={j} style={{display:'flex',alignItems:'flex-start',gap:8,fontSize:12,color:'#9aa3b2'}}>
+<span style={{color:ph.color,marginTop:1,flexShrink:0}}>▸</span>{r}
+</div>
+))}
+</div>
+</div>
+))}
+</div>
+);
+}
+
+function AnalyticsView({checked,runLogs,workouts}){
+const runsLogged=Object.values(runLogs);
+const totalKm=runsLogged.reduce((a,r)=>a+(parseFloat(r.distance)||0),0);
+const avgRpe=runsLogged.length?Math.round(runsLogged.reduce((a,r)=>a+(r.rpe||5),0)/runsLogged.length):0;
+const doneEx=Object.keys(checked).filter(k=>checked[k]).length;
+const dayCompletion=workouts.map(w=>{
+const t=w.groups.flatMap(g=>g.exercises).length;
+const d=w.groups.flatMap(g=>g.exercises).filter(e=>checked[e.id]).length;
+return{name:w.label,pct:t>0?Math.round((d/t)*100):0,accent:w.accent==='emerald'?'#10d48a':w.accent==='amber'?'#f5a623':'#3b9eff',icon:w.icon};
+});
+return(
+<div style={{padding:'16px',paddingBottom:24}}>
+<div style={{fontFamily:'Barlow Condensed',fontSize:28,fontWeight:800,color:'#f0f4f8',letterSpacing:1,marginBottom:16}}>ANALYTICS</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:20}}>
+{[{l:'EXERCISES',v:doneEx,s:'completed',c:'#3b9eff'},{l:'RUNS',v:runsLogged.length,s:'logged',c:'#10d48a'},{l:'TOTAL KM',v:totalKm.toFixed(1),s:'run distance',c:'#10d48a'},{l:'AVG RPE',v:avgRpe||'—',s:'effort score',c:'#f5a623'}].map(s=>(
+<div key={s.l} style={{background:'#111318',border:'1px solid #1e222c',borderRadius:12,padding:'14px'}}>
+<div style={{fontSize:10,letterSpacing:1.5,color:'#5c6478',marginBottom:4}}>{s.l}</div>
+<div style={{fontFamily:'Barlow Condensed',fontSize:28,fontWeight:700,color:s.c}}>{s.v}</div>
+<div style={{fontSize:11,color:'#5c6478'}}>{s.s}</div>
+</div>
+))}
+</div>
+<div style={{background:'#111318',border:'1px solid #1e222c',borderRadius:14,padding:'16px',marginBottom:16}}>
+<div style={{fontSize:11,fontWeight:600,color:'#5c6478',letterSpacing:1.5,marginBottom:14}}>DAY COMPLETION</div>
+{dayCompletion.map((d,i)=>(
+<div key={i} style={{marginBottom:10}}>
+<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+<span style={{fontSize:12,color:'#9aa3b2'}}>{d.icon} Day {i+1} — {d.name}</span>
+<span style={{fontSize:12,fontWeight:600,color:d.accent}}>{d.pct}%</span>
+</div>
+<div style={{height:6,background:'#1e222c',borderRadius:3}}>
+<div style={{height:'100%',background:d.accent,borderRadius:3,width:`${d.pct}%`,transition:'width 0.6s'}}/>
+</div>
+</div>
+))}
+</div>
+{runsLogged.length>0&&(
+<div style={{background:'#111318',border:'1px solid #1e222c',borderRadius:14,padding:'16px'}}>
+<div style={{fontSize:11,fontWeight:600,color:'#5c6478',letterSpacing:1.5,marginBottom:14}}>RUN LOG</div>
+{Object.entries(runLogs).map(([k,r])=>(
+<div key={k} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid #1e222c'}}>
+<div style={{fontSize:13,color:'#f0f4f8',fontWeight:500}}>Day {k.replace('d','')}</div>
+<div style={{display:'flex',gap:12,fontSize:12,color:'#9aa3b2'}}>
+{r.duration&&<span>⏱ {r.duration}m</span>}
+{r.distance&&<span>📍 {r.distance}km</span>}
+<span style={{color:'#f5a623'}}>RPE {r.rpe}</span>
+</div>
+</div>
+))}
+</div>
+)}
+</div>
+);
+}
+
+function App(){
+const[phase,setPhase]=useLocalStorage('hybrid_phase','Weeks 1-2');
+const[checked,setChecked]=useLocalStorage('hybrid_checked',{});
+const[runLogs,setRunLogs]=useLocalStorage('hybrid_runs',{});
+const[view,setView]=useState('dashboard');
+const[selectedDay,setSelectedDay]=useState(null);
+const today=new Date().getDay()||7;
+const workouts=getWorkoutData(phase);
+const toggleCheck=id=>setChecked(p=>({...p,[id]:!p[id]}));
+const logRun=(key,data)=>setRunLogs(p=>({...p,[key]:data}));
+const handleSelectDay=w=>{setSelectedDay(w);setView('day')};
+const handleBack=()=>{setSelectedDay(null);setView('schedule')};
+
+if(view==='day'&&selectedDay){
+return<DayView workout={selectedDay} phase={phase} checked={checked} onToggle={toggleCheck} runLogs={runLogs} onLogRun={logRun} onBack={handleBack}/>;
+}
+
+const tabs=[{id:'dashboard',label:'Home',icon:'⌂'},{id:'schedule',label:'Schedule',icon:'📅'},{id:'progression',label:'Progress',icon:'📈'},{id:'analytics',label:'Stats',icon:'📊'}];
+return(
+<div style={{minHeight:'100vh',background:'#0a0c10',paddingBottom:70}}>
+<div style={{background:'#0d1018',borderBottom:'1px solid #1e222c',padding:'12px 16px',position:'sticky',top:0,zIndex:20}}>
+<div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+<div style={{fontFamily:'Barlow Condensed',fontSize:22,fontWeight:800,letterSpacing:1}}>
+<span style={{color:'#3b9eff'}}>HYBRID</span><span style={{color:'#10d48a'}}>ATHLETE</span>
+</div>
+<select value={phase} onChange={e=>setPhase(e.target.value)}
+style={{background:'#181b22',border:'1px solid #2a2f3d',borderRadius:8,color:'#f0f4f8',fontSize:11,fontWeight:600,padding:'5px 10px',cursor:'pointer'}}>
+{PHASES.map(p=><option key={p}>{p}</option>)}
+</select>
+</div>
+</div>
+<div style={{paddingTop:4}}>
+{view==='dashboard'&&<Dashboard workouts={workouts} today={today} phase={phase} checked={checked} runLogs={runLogs} onSelectDay={handleSelectDay}/>}
+{view==='schedule'&&<WeekGrid workouts={workouts} today={today} checked={checked} onSelectDay={handleSelectDay}/>}
+{view==='progression'&&<ProgressionView/>}
+{view==='analytics'&&<AnalyticsView checked={checked} runLogs={runLogs} workouts={workouts}/>}
+</div>
+<div style={{position:'fixed',bottom:0,left:0,right:0,background:'#0d1018',borderTop:'1px solid #1e222c',display:'flex',zIndex:20}}>
+{tabs.map(t=>{
+const active=view===t.id;
+return(
+<button key={t.id} onClick={()=>setView(t.id)}
+style={{flex:1,padding:'10px 4px 12px',display:'flex',flexDirection:'column',alignItems:'center',gap:3,background:'transparent',color:active?'#10d48a':'#5c6478',transition:'color 0.2s'}}>
+<span style={{fontSize:18,lineHeight:1}}>{t.icon}</span>
+<span style={{fontSize:10,fontWeight:active?600:400,letterSpacing:0.5}}>{t.label}</span>
+{active&&<div style={{width:16,height:2,background:'#10d48a',borderRadius:1}}/>}
+</button>
+);
+})}
+</div>
+</div>
+);
+}
+
+function Dashboard({workouts,today,phase,checked,runLogs,onSelectDay}){
+const todayW=workouts[today-1];
+const accent=todayW.accent==='emerald'?'#10d48a':todayW.accent==='amber'?'#f5a623':'#3b9eff';
+const total=workouts.flatMap(w=>w.groups.flatMap(g=>g.exercises)).length;
+const done=workouts.flatMap(w=>w.groups.flatMap(g=>g.exercises)).filter(e=>checked[e.id]).length;
+const runsLogged=Object.keys(runLogs).length;
+const todayTotal=todayW.groups.flatMap(g=>g.exercises).length;
+const todayDone=todayW.groups.flatMap(g=>g.exercises).filter(e=>checked[e.id]).length;
+const todayPct=todayTotal>0?Math.round((todayDone/todayTotal)*100):0;
+return(
+<div style={{padding:'16px',paddingBottom:24}}>
+<div style={{marginBottom:20}}>
+<div style={{fontSize:12,color:'#5c6478',letterSpacing:1,marginBottom:4}}>TODAY</div>
+<button onClick={()=>onSelectDay(todayW)} style={{width:'100%',background:'linear-gradient(135deg, #111318, #181b22)',border:`1px solid ${accent}50`,borderRadius:16,padding:'20px',textAlign:'left',position:'relative',overflow:'hidden'}}>
+<div style={{position:'absolute',top:-20,right:-20,width:100,height:100,borderRadius:'50%',background:`${accent}08`}}/>
+<div style={{display:'flex',alignItems:'center',gap:10,marginBottom:12}}>
+<span style={{fontSize:28}}>{todayW.icon}</span>
+<div>
+<div style={{fontFamily:'Barlow Condensed',fontSize:22,fontWeight:800,color:accent,letterSpacing:0.5}}>DAY {todayW.day}</div>
+<div style={{fontSize:13,fontWeight:500,color:'#f0f4f8'}}>{todayW.name}</div>
+</div>
+</div>
+<div style={{height:5,background:'#1e222c',borderRadius:3,marginBottom:8}}>
+<div style={{height:'100%',background:`linear-gradient(90deg,${accent},${accent}aa)`,borderRadius:3,width:`${todayPct}%`,transition:'width 0.5s'}}/>
+</div>
+<div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+<span style={{fontSize:12,color:'#9aa3b2'}}>{todayDone}/{todayTotal} exercises done</span>
+<span style={{fontSize:13,fontWeight:600,color:accent}}>Start →</span>
+</div>
+</button>
+</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:10,marginBottom:20}}>
+{[{label:'DONE',val:done,sub:'exercises'},{label:'RUNS',val:runsLogged,sub:'logged'},{label:'WEEK',val:`${Math.round((done/Math.max(total,1))*100)}%`,sub:'complete'}].map(s=>(
+<div key={s.label} style={{background:'#111318',border:'1px solid #1e222c',borderRadius:12,padding:'12px 10px',textAlign:'center'}}>
+<div style={{fontSize:9,letterSpacing:1.5,color:'#5c6478',marginBottom:4}}>{s.label}</div>
+<div style={{fontFamily:'Barlow Condensed',fontSize:24,fontWeight:700,color:'#f0f4f8'}}>{s.val}</div>
+<div style={{fontSize:10,color:'#5c6478'}}>{s.sub}</div>
+</div>
+))}
+</div>
+<div>
+<div style={{fontSize:11,fontWeight:600,color:'#5c6478',letterSpacing:1.5,marginBottom:10}}>WEEK AT A GLANCE</div>
+<div style={{display:'flex',gap:6}}>
+{workouts.map((w,i)=>{
+const wTotal=w.groups.flatMap(g=>g.exercises).length;
+const wDone=w.groups.flatMap(g=>g.exercises).filter(e=>checked[e.id]).length;
+const wPct=wTotal>0?(wDone/wTotal)*100:0;
+const ac=w.accent==='emerald'?'#10d48a':w.accent==='amber'?'#f5a623':'#3b9eff';
+const isToday=i+1===today;
+return(
+<button key={i} onClick={()=>onSelectDay(w)} style={{flex:1,background:'#111318',border:`1px solid ${isToday?ac+'80':'#1e222c'}`,borderRadius:10,padding:'8px 4px',display:'flex',flexDirection:'column',alignItems:'center',gap:4}}>
+<div style={{fontSize:9,fontWeight:600,color:isToday?ac:'#5c6478',letterSpacing:0.5}}>{w.label}</div>
+<div style={{fontSize:14}}>{w.icon}</div>
+<div style={{width:24,height:3,background:'#1e222c',borderRadius:2}}>
+<div style={{height:'100%',background:ac,borderRadius:2,width:`${wPct}%`}}/>
+</div>
+</button>
+);
+})}
+</div>
+</div>
+</div>
+);
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
